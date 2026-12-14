@@ -250,209 +250,193 @@ function buildStructuredData(entry: Question): string | null {
 }
 ---
 
-{
-  listingItems ? (
-    <Main title={`Question ${listingId} | ${siteName}`}>
-      <section class="question-hub card-panel">
-        <h1>Question #{listingId}</h1>
-        <p>Multiple answers share this identifier. Choose a version below.</p>
-        <ul class="question-list">
-          {listingItems.map((entry) => {
-            const primaryGroup =
-              Array.isArray(entry.groupCodes) && entry.groupCodes.length
-                ? entry.groupCodes[0]
+{listingItems ? (
+  <Main title={`Question ${listingId} | ${siteName}`}>
+    <section class="question-hub card-panel">
+      <h1>Question #{listingId}</h1>
+      <p>Multiple answers share this identifier. Choose a version below.</p>
+      <ul class="question-list">
+        {listingItems.map((entry) => {
+          const primaryGroup =
+            Array.isArray(entry.groupCodes) && entry.groupCodes.length ? entry.groupCodes[0] : null;
+          const displayLabel =
+            formatQuestionIdentifier(entry, { groupCode: primaryGroup }) ??
+            formatQuestionIdentifier(entry, {});
+          const entryCategories = getQuestionCategories(entry);
+          const groupName =
+            entryCategories.find((cat) => cat.groupCode === primaryGroup)?.name ?? null;
+          return <li>
+            <a
+              class="question-card card-panel"
+              data-question-group={primaryGroup ? primaryGroup.toLowerCase() : undefined}
+              href={getQuestionLink(entry)}
+            >
+              {displayLabel ? <span class="question-id">#{displayLabel}</span> : null}
+              <span class="question-title">
+                {entry.title}
+                {groupName ? <span class="question-group-label"> ({groupName})</span> : null}
+              </span>
+            </a>
+          </li>;
+        })}
+      </ul>
+    </section>
+  </Main>
+) : question ? (
+  <Main
+    title={`${question.title} - ${siteName}`}
+    openGraph={{
+      title: question.title,
+      description: questionOgDescription,
+      url: canonicalQuestionPath,
+      ...(shareCard ? { image: quoteImage(shareCard.slug, defaultTone(shareCard.id)) } : {}),
+      imageAlt: question.title,
+    }}
+  >
+    {structuredDataJson ? (
+      <script type="application/ld+json" is:inline set:html={structuredDataJson} />
+    ) : null}
+
+    <QuestionSwipe
+      prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
+      nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
+    />
+
+    {previousQuestion || nextQuestion ? (
+      <QuestionNav
+        variant="top"
+        prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
+        nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
+        searchId={`question-search-${questionSlug}`}
+      />
+    ) : (
+      <InlineSearchBox
+        id={`question-search-${questionSlug}`}
+        label="Search for another question"
+        placeholder="Search other questions..."
+      />
+    )}
+    <article class="question-article card-panel">
+      <section class="question-header">
+        <h1 class="page-title">{question.title}</h1>
+      </section>
+
+      <QuestionAnswer answerHtml={question.answerHtml} />
+
+      {/* Below the answer and its proofs: the id labels the whole Q&A, so it reads as
+            a footnote to it rather than as something to get past on the way in. */}
+      {showQuestionId ? (
+        <div class="question-meta-row">
+          <p class="question-meta">
+            <span
+              class="question-meta-id"
+              data-question-group={activeGroupCode ? activeGroupCode.toLowerCase() : undefined}
+            >
+              #{questionIdentifierLabel}
+            </span>
+          </p>
+        </div>
+      ) : null}
+
+      {/* Below the answer so nothing interrupts question -> answer. */}
+      <div class="question-share-row">
+        <QuestionShare
+          shareUrl={shareUrl}
+          shareText={shareText}
+          imageHref={shareCard ? `/quotes/${shareCard.slug}` : undefined}
+        />
+      </div>
+
+      {previousQuestion || nextQuestion ? (
+        <QuestionNav
+          variant="bottom"
+          prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
+          nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
+        />
+      ) : null}
+
+      {relatedQuestions.length ? (
+        <section class="related-questions">
+          <h2>Related questions</h2>
+          <ul class="question-list">
+            {relatedQuestions.map((entry) => {
+              const primaryGroup = getPrimaryGroupCode(entry);
+              const displayLabel = primaryGroup
+                ? formatQuestionIdentifier(entry, { groupCode: primaryGroup })
                 : null;
-            const displayLabel =
-              formatQuestionIdentifier(entry, { groupCode: primaryGroup }) ??
-              formatQuestionIdentifier(entry, {});
-            const entryCategories = getQuestionCategories(entry);
-            const groupName =
-              entryCategories.find((cat) => cat.groupCode === primaryGroup)?.name ?? null;
-            return (
-              <li>
+              const entryCategories = primaryGroup ? getQuestionCategories(entry) : [];
+              const groupName = primaryGroup
+                ? (entryCategories.find((cat) => cat.groupCode === primaryGroup)?.name ?? null)
+                : null;
+              const answerPreview = getAnswerPreview(entry);
+
+              return <li>
                 <a
                   class="question-card card-panel"
                   data-question-group={primaryGroup ? primaryGroup.toLowerCase() : undefined}
                   href={getQuestionLink(entry)}
                 >
                   {displayLabel ? <span class="question-id">#{displayLabel}</span> : null}
-                  <span class="question-title">
-                    {entry.title}
-                    {groupName ? <span class="question-group-label"> ({groupName})</span> : null}
+                  <span class="question-card-body">
+                    <span class="question-title">
+                      {entry.title}
+                      {groupName ? <span class="question-group-label"> ({groupName})</span> : null}
+                    </span>
+                    {answerPreview ? <span class="question-preview">{answerPreview}</span> : null}
                   </span>
                 </a>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </Main>
-  ) : question ? (
-    <Main
-      title={`${question.title} - ${siteName}`}
-      openGraph={{
-        title: question.title,
-        description: questionOgDescription,
-        url: canonicalQuestionPath,
-        ...(shareCard ? { image: quoteImage(shareCard.slug, defaultTone(shareCard.id)) } : {}),
-        imageAlt: question.title,
-      }}
-    >
-      {structuredDataJson ? (
-        <script type="application/ld+json" is:inline set:html={structuredDataJson} />
-      ) : null}
-
-      <QuestionSwipe
-        prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
-        nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
-      />
-
-      {previousQuestion || nextQuestion ? (
-        <QuestionNav
-          variant="top"
-          prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
-          nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
-          searchId={`question-search-${questionSlug}`}
-        />
-      ) : (
-        <InlineSearchBox
-          id={`question-search-${questionSlug}`}
-          label="Search for another question"
-          placeholder="Search other questions..."
-        />
-      )}
-      <article class="question-article card-panel">
-        <section class="question-header">
-          <h1 class="page-title">{question.title}</h1>
-        </section>
-
-        <QuestionAnswer answerHtml={question.answerHtml} />
-
-        {/* Below the answer and its proofs: the id labels the whole Q&A, so it reads as
-            a footnote to it rather than as something to get past on the way in. */}
-        {showQuestionId ? (
-          <div class="question-meta-row">
-            <p class="question-meta">
-              <span
-                class="question-meta-id"
-                data-question-group={activeGroupCode ? activeGroupCode.toLowerCase() : undefined}
-              >
-                #{questionIdentifierLabel}
-              </span>
-            </p>
-          </div>
-        ) : null}
-
-        {/* Below the answer so nothing interrupts question -> answer. */}
-        <div class="question-share-row">
-          <QuestionShare
-            shareUrl={shareUrl}
-            shareText={shareText}
-            imageHref={shareCard ? `/quotes/${shareCard.slug}` : undefined}
-          />
-        </div>
-
-        {previousQuestion || nextQuestion ? (
-          <QuestionNav
-            variant="bottom"
-            prevHref={previousQuestion ? buildQuestionHref(previousQuestion) : null}
-            nextHref={nextQuestion ? buildQuestionHref(nextQuestion) : null}
-          />
-        ) : null}
-
-        {relatedQuestions.length ? (
-          <section class="related-questions">
-            <h2>Related questions</h2>
-            <ul class="question-list">
-              {relatedQuestions.map((entry) => {
-                const primaryGroup = getPrimaryGroupCode(entry);
-                const displayLabel = primaryGroup
-                  ? formatQuestionIdentifier(entry, { groupCode: primaryGroup })
-                  : null;
-                const entryCategories = primaryGroup ? getQuestionCategories(entry) : [];
-                const groupName = primaryGroup
-                  ? (entryCategories.find((cat) => cat.groupCode === primaryGroup)?.name ?? null)
-                  : null;
-                const answerPreview = getAnswerPreview(entry);
-
-                return (
-                  <li>
-                    <a
-                      class="question-card card-panel"
-                      data-question-group={primaryGroup ? primaryGroup.toLowerCase() : undefined}
-                      href={getQuestionLink(entry)}
-                    >
-                      {displayLabel ? <span class="question-id">#{displayLabel}</span> : null}
-                      <span class="question-card-body">
-                        <span class="question-title">
-                          {entry.title}
-                          {groupName ? (
-                            <span class="question-group-label"> ({groupName})</span>
-                          ) : null}
-                        </span>
-                        {answerPreview ? (
-                          <span class="question-preview">{answerPreview}</span>
-                        ) : null}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-      </article>
-
-      {showAuthorCard ? (
-        <div class="resource-card card-panel question-author-card">
-          <h2>{author!.name}</h2>
-          {author!.bio ? <p class="resource-bio">{author!.bio}</p> : null}
-
-          <div class="resource-actions">
-            {typeof author!.count === "number" && author!.count > 0 ? (
-              <a class="resource-link" href={`/authors/${author!.id}`}>
-                View Answers ({author!.count})
-              </a>
-            ) : null}
-            {author!.url ? (
-              <a class="resource-link" href={author!.url} target="_blank" rel="noopener noreferrer">
-                Visit website
-              </a>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
-      {questionCategories.length ? (
-        <div class="category-meta category-footer">
-          <a class="category-chip" href="/categories">
-            All Categories
-          </a>
-          <ul class="category-list">
-            {questionCategories.map((category) => (
-              <li>
-                <a
-                  class="category-chip"
-                  data-category-group={
-                    category.groupCode ? category.groupCode.toLowerCase() : undefined
-                  }
-                  href={`/categories/${category.id}`}
-                >
-                  {category.name}
-                </a>
-              </li>
-            ))}
+              </li>;
+            })}
           </ul>
-        </div>
-      ) : (
-        <p class="category-placeholder category-footer">Uncategorized</p>
-      )}
+        </section>
+      ) : null}
+    </article>
 
-      <BibleReferencesScript />
-      <QuestionReferenceHighlightScript />
-    </Main>
-  ) : null
-}
+    {showAuthorCard ? (
+      <div class="resource-card card-panel question-author-card">
+        <h2>{author!.name}</h2>
+        {author!.bio ? <p class="resource-bio">{author!.bio}</p> : null}
+
+        <div class="resource-actions">
+          {typeof author!.count === "number" && author!.count > 0 ? (
+            <a class="resource-link" href={`/authors/${author!.id}`}>
+              View Answers ({author!.count})
+            </a>
+          ) : null}
+          {author!.url ? (
+            <a class="resource-link" href={author!.url} target="_blank" rel="noopener noreferrer">
+              Visit website
+            </a>
+          ) : null}
+        </div>
+      </div>
+    ) : null}
+
+    {questionCategories.length ? (
+      <div class="category-meta category-footer">
+        <a class="category-chip" href="/categories"> All Categories </a>
+        <ul class="category-list">
+          {questionCategories.map((category) => <li>
+            <a
+              class="category-chip"
+              data-category-group={
+                category.groupCode ? category.groupCode.toLowerCase() : undefined
+              }
+              href={`/categories/${category.id}`}
+            >
+              {category.name}
+            </a>
+          </li>)}
+        </ul>
+      </div>
+    ) : (
+      <p class="category-placeholder category-footer">Uncategorized</p>
+    )}
+
+    <BibleReferencesScript />
+    <QuestionReferenceHighlightScript />
+  </Main>
+) : null}
 
 <style is:global>
   /* Page-level rules for the question hub and header meta. is:global preserves the

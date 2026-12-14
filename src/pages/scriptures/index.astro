@@ -58,78 +58,74 @@ const siteName = siteSettings.branding.siteName;
     <h1>Scriptures</h1>
     <p>Browse the scripture references cited in proof sections and see which questions use them.</p>
 
-    {
-      entries.length ? (
-        <>
-          <div class="scripture-testament-picker" aria-label="Choose testament">
-            <button
-              type="button"
-              class="scripture-testament-button is-active"
-              aria-pressed="true"
-              data-testament-button
-              data-testament-target="all"
-            >
-              All
-            </button>
-            <button
-              type="button"
-              class="scripture-testament-button"
-              aria-pressed="false"
-              data-testament-button
-              data-testament-target="ot"
-            >
-              Old Testament
-            </button>
-            <button
-              type="button"
-              class="scripture-testament-button"
-              aria-pressed="false"
-              data-testament-button
-              data-testament-target="nt"
-            >
-              New Testament
-            </button>
-          </div>
+    {entries.length ? (
+      <>
+        <div class="scripture-testament-picker" aria-label="Choose testament">
+          <button
+            type="button"
+            class="scripture-testament-button is-active"
+            aria-pressed="true"
+            data-testament-button
+            data-testament-target="all"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="scripture-testament-button"
+            aria-pressed="false"
+            data-testament-button
+            data-testament-target="ot"
+          >
+            Old Testament
+          </button>
+          <button
+            type="button"
+            class="scripture-testament-button"
+            aria-pressed="false"
+            data-testament-button
+            data-testament-target="nt"
+          >
+            New Testament
+          </button>
+        </div>
 
-          <label class="scripture-filter">
-            <span class="scripture-filter-label">Filter references</span>
-            <input
-              type="search"
-              class="scripture-filter-input"
-              placeholder="Search references, e.g. Exodus 1 or ex 1"
-              data-scripture-filter
-            />
-          </label>
+        <label class="scripture-filter">
+          <span class="scripture-filter-label">Filter references</span>
+          <input
+            type="search"
+            class="scripture-filter-input"
+            placeholder="Search references, e.g. Exodus 1 or ex 1"
+            data-scripture-filter
+          />
+        </label>
 
-          <ul class="scripture-grid">
-            {entries.map((entry) => (
-              <li
-                data-scripture-item
-                data-testament={oldTestamentCodes.has(entry.bookCode) ? "ot" : "nt"}
-                data-book-code={entry.bookCode}
-                data-book-search={entry.bookSearchText}
-                data-reference-search={entry.referencePart}
-              >
-                <a class="scripture-card card-panel" href={`/scriptures/${entry.slug}`}>
-                  <span class="scripture-reference">{entry.reference}</span>
-                  <span class="scripture-count">
-                    {entry.questionCount === 1 ? "1 question" : `${entry.questionCount} questions`}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+        <ul class="scripture-grid">
+          {entries.map((entry) => <li
+            data-scripture-item
+            data-testament={oldTestamentCodes.has(entry.bookCode) ? "ot" : "nt"}
+            data-book-code={entry.bookCode}
+            data-book-search={entry.bookSearchText}
+            data-reference-search={entry.referencePart}
+          >
+            <a class="scripture-card card-panel" href={`/scriptures/${entry.slug}`}>
+              <span class="scripture-reference">{entry.reference}</span>
+              <span class="scripture-count">
+                {entry.questionCount === 1 ? "1 question" : `${entry.questionCount} questions`}
+              </span>
+            </a>
+          </li>)}
+        </ul>
 
-          <p class="scripture-empty-state" data-scripture-empty hidden>
-            <em>No references match that search.</em>
-          </p>
-        </>
-      ) : (
-        <p>
-          <em>No scripture references are indexed yet.</em>
+        <p class="scripture-empty-state" data-scripture-empty hidden>
+          <em>No references match that search.</em>
         </p>
-      )
-    }
+      </>
+    ) : (
+      <p>
+        <em>No scripture references are indexed yet.</em>
+      </p>
+    )}
   </section>
 
   <script type="module" is:inline>
