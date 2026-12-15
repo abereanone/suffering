@@ -88,5 +88,14 @@
     "title": "Site",
     "bio": "Questions and answers on abolishing abortion.",
     "sortOrder": 42
+  },
+  {
+    "id": "bfg",
+    "logo": "/images/resources/bfg.png",
+    "name": "Freely Given Books",
+    "url": "https://books.freely.giving/",
+    "title": "Website",
+    "bio": "Free Christian Books!",
+    "sortOrder": 21
   }
 ]
