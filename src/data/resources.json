@@ -70,5 +70,23 @@
     "title": "Link Directory",
     "bio": "A directory of the other websites Michael Coughlin builds and maintains.",
     "sortOrder": 60
+  },
+  {
+    "id": "dorean",
+    "logo": "/images/resources/dorean.png",
+    "name": "dorean.ing",
+    "url": "https://dorean.ing/",
+    "title": "Site",
+    "bio": "Questions and answers on why ministry should be supported, not sold.",
+    "sortOrder": 41
+  },
+  {
+    "id": "abolition",
+    "logo": "/images/resources/abolition.png",
+    "name": "abolition.ing",
+    "url": "https://abolition.ing/",
+    "title": "Site",
+    "bio": "Questions and answers on abolishing abortion.",
+    "sortOrder": 42
   }
 ]
